@@ -21,7 +21,7 @@ class GeminiLLMService:
 
     def __init__(self, api_key: str | None = None):
         self.api_key = (api_key or settings.GEMINI_API_KEY).strip()
-        self.model_candidates = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
+        self.model_candidates = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"]
         self.client = genai.Client(api_key=self.api_key) if self.api_key else None
 
     def generate_reply(

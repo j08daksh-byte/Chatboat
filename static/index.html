@@ -3,487 +3,436 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iTPRENEUR AI Career &amp; Placement Assistant</title>
+  <title>iTPRENEUR — Career &amp; Placement Assistant</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .chat-scroll::-webkit-scrollbar { width: 6px; }
-    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+<body class="clean-canvas-bg min-h-screen flex flex-col">
 
-  <!-- Top Navigation -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Clean Top Header -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+      <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-green-700 text-white font-display font-bold text-sm flex items-center justify-center shadow-sm">
           iT
         </div>
         <div>
-          <h1 class="font-bold text-slate-900 text-lg leading-tight">iTPRENEUR AI Assistant</h1>
-          <p class="text-xs text-slate-500">RAG Chatbot • FastAPI • SQL CRUD • Admin Trainer</p>
+          <h1 class="font-display font-bold text-slate-900 text-base leading-tight">iTPRENEUR</h1>
+          <p class="text-[11px] text-slate-500">Career &amp; Placement Assistant</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="tabChatBtn" onclick="switchTab('chat')"
-          class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition">
-          AI Chatbot
+      <!-- Navigation -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+          <button id="tabChatBtn" onclick="switchTab('chat')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition">
+            Chat Assistant
+          </button>
+          <button id="tabAdminBtn" onclick="switchTab('admin')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            Admin Portal
+          </button>
+        </div>
+
+        <button onclick="openCounselingModal()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+          <span>Book Counseling</span>
         </button>
-        <button id="tabAdminBtn" onclick="switchTab('admin')"
-          class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          Admin &amp; RAG Panel
-        </button>
-        <a href="/docs" target="_blank"
-          class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 text-slate-600 hover:bg-slate-50 transition">
-          API Docs
-        </a>
       </div>
     </div>
   </header>
 
-  <!-- TAB 1: CHATBOT VIEW -->
-  <main id="chatView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CLEAN CHAT WORKSPACE + SMART CONTEXT COMPANION                -->
+  <!-- ===================================================================== -->
+  <main id="chatView" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- Chat Window (2 cols) -->
-    <section class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[78vh]">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="font-semibold text-sm text-slate-800">Career &amp; Placement Support</span>
+    <!-- Main Chat Area (8 cols) -->
+    <section class="lg:col-span-8 elevated-card rounded-2xl flex flex-col h-[80vh] min-h-[540px] overflow-hidden">
+
+      <!-- Chat Top Strip -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-sm font-semibold text-slate-800">iTPRENEUR Advisor</span>
+          <span class="text-xs text-slate-400 hidden sm:inline">• Pune Training &amp; MNC Placements</span>
         </div>
-        <button onclick="clearChat()" class="text-xs text-slate-500 hover:text-red-600 font-medium">
-          Clear Chat
+        <button onclick="clearChat()" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition">
+          New Chat
         </button>
       </div>
 
-      <!-- Messages -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 chat-scroll">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">AI</div>
-          <div class="bg-slate-100 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-800 max-w-[85%]">
-            Hi! Welcome to <strong>iTPRENEUR</strong>. Ask me anything about our Python AI/ML &amp; Full-Stack courses, Pune placement drives, stipends, or interview prep!
+      <!-- Messages Container -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto px-5 py-6 space-y-5 clean-scroll bg-slate-50/40">
+
+        <!-- Friendly Welcome Hero (Hidden once chat starts) -->
+        <div id="welcomeHero" class="py-4 max-w-xl mx-auto text-center space-y-6 animate-rise">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200/60">
+              Official Career &amp; Placement Support
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              How can we help your tech career today?
+            </h2>
+            <p class="text-sm text-slate-500">
+              Ask about courses, Python AI/ML syllabus, Pune placement drives, stipends, or book a callback.
+            </p>
+          </div>
+
+          <!-- 3 Tactile Interactive Starter Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <button onclick="sendQuick('What courses and skills are taught in Python Developer AI/ML?')"
+              class="interactive-card p-4 rounded-xl">
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <div class="font-semibold text-xs text-slate-900">Courses &amp; Syllabus</div>
+              <div class="text-[11px] text-slate-500 mt-1">Python AI/ML, FastAPI, SQL &amp; GenAI</div>
+            </button>
+
+            <button onclick="sendQuick('Tell me the Pune internship stipend, full-time CTC, and selection process.')"
+              class="interactive-card p-4 rounded-xl">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <div class="font-semibold text-xs text-slate-900">Placements &amp; CTC</div>
+              <div class="text-[11px] text-slate-500 mt-1">₹20k–25k stipend &amp; ₹4–6 LPA CTC</div>
+            </button>
+
+            <button onclick="sendQuick('I want to apply and schedule a career counseling call.')"
+              class="interactive-card p-4 rounded-xl">
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              </div>
+              <div class="font-semibold text-xs text-slate-900">Book Counseling</div>
+              <div class="text-[11px] text-slate-500 mt-1">Talk to our Pune career counselors</div>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Quick Suggestions -->
-      <div class="px-5 py-2 border-t border-slate-100 flex flex-wrap gap-2 bg-slate-50/70">
-        <button onclick="sendQuick('What courses does iTPRENEUR offer?')"
-          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
-          Courses offered?
+      <!-- Contextual Quick Suggestions Strip -->
+      <div id="followUpBar" class="px-5 py-2.5 border-t border-slate-100 bg-white flex items-center gap-2 overflow-x-auto clean-scroll">
+        <button onclick="sendQuick('What makes iTPRENEUR placement training different?')"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition font-medium">
+          Why iTPRENEUR?
         </button>
-        <button onclick="sendQuick('Tell me about Python Developer AI/ML stipend and CTC')"
-          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
-          Python AI/ML CTC &amp; Stipend?
-        </button>
-        <button onclick="sendQuick('What is the selection process for placement drives?')"
-          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
+        <button onclick="sendQuick('What happens in the machine round and interview?')"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition font-medium">
           Selection process?
+        </button>
+        <button onclick="openCounselingModal()"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition font-medium">
+          Request a callback
         </button>
       </div>
 
-      <!-- Input Box -->
-      <form onsubmit="handleChatSubmit(event)" class="p-4 border-t border-slate-200 flex gap-2">
-        <input id="chatInput" type="text" required placeholder="Ask about courses, placements, skills..."
-          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
-        <button id="sendBtn" type="submit"
-          class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition disabled:opacity-50">
-          Send
-        </button>
+      <!-- Clean Input Bar -->
+      <form onsubmit="handleChatSubmit(event)" class="p-4 border-t border-slate-200/80 bg-white">
+        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-xl px-3.5 py-1.5 transition">
+          <input id="chatInput" type="text" required autocomplete="off"
+            placeholder="Ask about courses, placements, fees, or campus drives..."
+            class="flex-1 bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none py-2" />
+          <button id="sendBtn" type="submit"
+            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm">
+            <span>Send</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
       </form>
     </section>
 
-    <!-- Lead Capture Card (1 col) -->
-    <aside class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
-      <h2 class="font-bold text-slate-900 text-base mb-1">Book Free Career Counseling</h2>
-      <p class="text-xs text-slate-500 mb-4">Submit your details to save a lead directly to the SQL database.</p>
+    <!-- Smart Companion Panel (4 cols) - Smoothly adapts to what you talk about! -->
+    <aside class="lg:col-span-4 space-y-4">
 
-      <form onsubmit="handleLeadSubmit(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
-          <input id="leadName" type="text" required placeholder="e.g. Sanket Shermale"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+      <!-- Dynamic Contextual Highlight Card -->
+      <div id="companionCard" class="elevated-card rounded-2xl p-5 animate-card-swap">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+            Featured Program
+          </span>
+          <span class="text-xs text-slate-400">Pune • On-Campus</span>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Phone Number *</label>
-          <input id="leadPhone" type="text" required placeholder="+91 98765 43210"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        <h3 class="font-display font-bold text-slate-900 text-base">Python Developer (AI/ML)</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          Internship + Full-Time placement track designed for MNC &amp; service company hiring.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] text-slate-500">Internship Stipend</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">₹20k – ₹25k<span class="text-[11px] font-normal text-slate-500">/mo</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] text-slate-500">Full-Time CTC</div>
+            <div class="text-sm font-bold text-emerald-700 mt-0.5">₹4.0 – ₹6.0<span class="text-[11px] font-normal text-slate-500"> LPA</span></div>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Email</label>
-          <input id="leadEmail" type="email" placeholder="you@example.com"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+
+        <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <div class="text-[11px] font-semibold text-slate-700 mb-2">Core Skills Covered</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="sendQuick('Tell me about Python, OOPs and DSA training')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-medium transition">Python &amp; OOPs</button>
+            <button onclick="sendQuick('Do you teach FastAPI and Flask?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-medium transition">FastAPI / Flask</button>
+            <button onclick="sendQuick('What GenAI and Deep Learning topics are covered?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-medium transition">GenAI &amp; ML</button>
+            <button onclick="sendQuick('Is MySQL, CRUD and Docker included?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-medium transition">MySQL &amp; Docker</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Interested Track</label>
+      </div>
+
+      <!-- Compact Inline Callback / Inquiry Card -->
+      <div id="inlineCallbackCard" class="elevated-card rounded-2xl p-5">
+        <h3 class="font-display font-bold text-slate-900 text-sm">Talk to a Career Counselor</h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-3.5">Leave your number for syllabus details &amp; batch schedules.</p>
+
+        <form onsubmit="handleLeadSubmit(event, 'inline')" class="space-y-2.5">
+          <input id="leadName" type="text" required placeholder="Your Full Name *"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition" />
+          <input id="leadPhone" type="text" required placeholder="Phone Number (+91) *"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition" />
           <select id="leadTrack"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-emerald-500 focus:outline-none transition">
             <option>Python Developer (AI/ML)</option>
             <option>Python Full-Stack</option>
             <option>Java Full-Stack</option>
             <option>Data Science &amp; Analytics</option>
           </select>
-        </div>
-        <button type="submit"
-          class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
-          Request Callback
-        </button>
-        <p id="leadFeedback" class="text-xs text-emerald-700 font-medium hidden"></p>
-      </form>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
+            Request Callback
+          </button>
+        </form>
+      </div>
+
     </aside>
   </main>
 
-  <!-- TAB 2: ADMIN & RAG PANEL -->
-  <main id="adminView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6 hidden">
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PASSWORD-SECURED ADMIN PORTAL                                 -->
+  <!-- ===================================================================== -->
+  <main id="adminView" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 hidden">
 
-    <!-- Stats Row -->
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">Knowledge Docs</p>
-        <p id="statDocs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+    <!-- Admin Login Gate (Shown whenever not authenticated) -->
+    <section id="adminLoginGate" class="max-w-md mx-auto my-12 elevated-card rounded-2xl p-7 animate-rise">
+      <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center mb-4 shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">RAG Chunks Indexed</p>
-        <p id="statChunks" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+      <h2 class="font-display font-bold text-slate-900 text-xl">Admin Portal Sign In</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Protected area. Sign in to manage company knowledge files, leads, and chat records.</p>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Username</label>
+          <input id="adminUserInput" type="text" required autocomplete="username" placeholder="Enter admin username"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input id="adminPassInput" type="password" required autocomplete="current-password" placeholder="Enter admin password"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition pr-14" />
+            <button type="button" onclick="toggleAdminPass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-500 hover:text-slate-800">
+              Show
+            </button>
+          </div>
+        </div>
+        <p id="adminLoginError" class="text-xs text-rose-600 font-medium hidden"></p>
+        <button id="adminLoginBtn" type="submit"
+          class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
+          Sign In to Admin Portal
+        </button>
+      </form>
+    </section>
+
+    <!-- Protected Admin Dashboard (Only visible after valid token check) -->
+    <div id="adminDashboard" class="space-y-6 hidden">
+
+      <!-- Admin Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl px-5 py-3.5 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-semibold text-slate-800">Signed in as <span id="adminUserLabel" class="text-emerald-700">admin</span></span>
+          <span id="dbEngineBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">DB: SQLite</span>
+        </div>
+        <button onclick="adminLogout()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition">
+          Sign Out
+        </button>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">Captured Leads</p>
-        <p id="statLeads" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+
+      <!-- Overview Cards -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="elevated-card p-4 rounded-2xl">
+        <p class="text-xs text-slate-500 font-medium">Company Files</p>
+        <p id="statDocs" class="font-display text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs text-slate-500">Chat Messages</p>
-        <p id="statMessages" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      <div class="elevated-card p-4 rounded-2xl">
+        <p class="text-xs text-slate-500 font-medium">Trained Sections</p>
+        <p id="statChunks" class="font-display text-2xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="elevated-card p-4 rounded-2xl">
+        <p class="text-xs text-slate-500 font-medium">Student Inquiries</p>
+        <p id="statLeads" class="font-display text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="elevated-card p-4 rounded-2xl">
+        <p class="text-xs text-slate-500 font-medium">Total Messages</p>
+        <p id="statMessages" class="font-display text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
     </section>
 
-    <!-- Train Chatbot (File Upload + Text) -->
+    <!-- Train Chatbot Section -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
       <!-- Upload File -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="font-bold text-slate-900 text-base mb-1">Upload Company File (Train RAG)</h3>
-        <p class="text-xs text-slate-500 mb-4">Supports <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code>, and <code>.pdf</code> files.</p>
+      <div class="elevated-card rounded-2xl p-6">
+        <h3 class="font-display font-bold text-slate-900 text-base">Upload Company Documents</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-4">Upload brochures, course PDFs, FAQs, or CSVs to train the chatbot instantly.</p>
+
         <form onsubmit="handleFileUpload(event)" class="space-y-3">
-          <input id="ragFileInput" type="file" accept=".txt,.md,.json,.csv,.pdf" required
-            class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          <label id="dropZone" for="ragFileInput"
+            class="upload-box rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/70">
+            <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+            </div>
+            <span id="dropZoneLabel" class="text-xs font-semibold text-slate-700">Click or drag &amp; drop a file here</span>
+            <span class="text-[11px] text-slate-400 mt-1">Supports PDF, TXT, MD, JSON, CSV</span>
+            <input id="ragFileInput" type="file" accept=".txt,.md,.json,.csv,.pdf" required class="hidden" onchange="updateFileLabel(this)" />
+          </label>
           <button type="submit"
-            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition">
-            Upload &amp; Train Bot
+            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm">
+            Upload &amp; Train Chatbot
           </button>
-          <p id="uploadFeedback" class="text-xs font-medium hidden"></p>
         </form>
       </div>
 
-      <!-- Add Manual Text -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="font-bold text-slate-900 text-base mb-1">Add Service / FAQ Text Directly</h3>
-        <p class="text-xs text-slate-500 mb-3">Quickly add new company policies, batch dates, or FAQs without creating a file.</p>
-        <form onsubmit="handleTextTrain(event)" class="space-y-2.5">
-          <input id="manualTitle" type="text" required placeholder="Document Title (e.g. December Batch Fees)"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-          <textarea id="manualContent" rows="3" required placeholder="Paste company service details here..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+      <!-- Add Manual FAQ / Info -->
+      <div class="elevated-card rounded-2xl p-6">
+        <h3 class="font-display font-bold text-slate-900 text-base">Add Quick Company Info</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-4">Add new batch dates, fees, or drive announcements without creating a file.</p>
+
+        <form onsubmit="handleTextTrain(event)" class="space-y-3">
+          <input id="manualTitle" type="text" required placeholder="Topic Title (e.g. Weekend Batch Schedule)"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none" />
+          <textarea id="manualContent" rows="4" required placeholder="Write the information your chatbot should know..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none"></textarea>
           <button type="submit"
-            class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition">
+            class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
             Save to Knowledge Base
           </button>
-          <p id="textFeedback" class="text-xs font-medium hidden"></p>
         </form>
       </div>
     </section>
 
-    <!-- Knowledge Base Dataset Table -->
-    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="font-bold text-slate-900 text-base mb-3">Knowledge Base Documents (RAG Dataset)</h3>
+    <!-- Knowledge Base Documents Table -->
+    <section class="elevated-card rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-slate-900 text-base">Company Knowledge Base</h3>
+          <p class="text-xs text-slate-500">All files and notes currently used by the chatbot to answer questions.</p>
+        </div>
+        <a href="/docs" target="_blank" class="text-xs font-medium text-emerald-700 hover:underline">API Docs →</a>
+      </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
             <tr>
-              <th class="px-3 py-2">File / Title</th>
-              <th class="px-3 py-2">Type</th>
-              <th class="px-3 py-2">Chunks</th>
-              <th class="px-3 py-2">Preview</th>
-              <th class="px-3 py-2">Action</th>
+              <th class="px-3 py-2.5">Title / File</th>
+              <th class="px-3 py-2.5">Type</th>
+              <th class="px-3 py-2.5">Sections</th>
+              <th class="px-3 py-2.5">Preview</th>
+              <th class="px-3 py-2.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="docsTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="docsTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Leads Dataset Table (SQL CRUD) -->
-    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="font-bold text-slate-900 text-base mb-3">Captured Leads (SQL CRUD)</h3>
+    <!-- Student Inquiries Table -->
+    <section class="elevated-card rounded-2xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-display font-bold text-slate-900 text-base">Student Inquiries &amp; Leads</h3>
+          <p class="text-xs text-slate-500">Manage callback requests and update hiring/enrollment status.</p>
+        </div>
+        <input id="leadSearchInput" type="text" oninput="filterLeads()" placeholder="Search name, phone, or track..."
+          class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none w-64" />
+      </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
             <tr>
-              <th class="px-3 py-2">Name</th>
-              <th class="px-3 py-2">Phone</th>
-              <th class="px-3 py-2">Track</th>
-              <th class="px-3 py-2">Status</th>
-              <th class="px-3 py-2">Action</th>
+              <th class="px-3 py-2.5">Name</th>
+              <th class="px-3 py-2.5">Phone</th>
+              <th class="px-3 py-2.5">Program</th>
+              <th class="px-3 py-2.5">Status</th>
+              <th class="px-3 py-2.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="leadsTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="leadsTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Recent Chat Logs -->
-    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="font-bold text-slate-900 text-base mb-3">Recent Chat Logs</h3>
-      <div id="adminChatsList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+    <!-- Recent Conversations -->
+    <section class="elevated-card rounded-2xl p-6">
+      <h3 class="font-display font-bold text-slate-900 text-base mb-1">Recent Conversations</h3>
+      <p class="text-xs text-slate-500 mb-4">Latest questions asked by visitors and answers provided.</p>
+      <div id="adminChatsList" class="space-y-2.5 max-h-72 overflow-y-auto clean-scroll text-xs"></div>
     </section>
-
+    </div>
   </main>
 
-  <script>
-    const SESSION_ID = localStorage.getItem("itp_session_id") || ("sess_" + Math.random().toString(36).slice(2, 10));
-    localStorage.setItem("itp_session_id", SESSION_ID);
+  <!-- Document Full Text Preview Modal -->
+  <div id="docPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="elevated-card rounded-2xl max-w-2xl w-full p-6 animate-rise">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="docPreviewTitle" class="font-display font-bold text-slate-900 text-base">Document</h3>
+        <button onclick="closeDocPreviewModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <pre id="docPreviewContent" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 whitespace-pre-wrap max-h-96 overflow-y-auto clean-scroll font-sans leading-relaxed"></pre>
+    </div>
+  </div>
 
-    function switchTab(tab) {
-      const isChat = tab === "chat";
-      document.getElementById("chatView").classList.toggle("hidden", !isChat);
-      document.getElementById("adminView").classList.toggle("hidden", isChat);
-      document.getElementById("tabChatBtn").className = isChat
-        ? "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition"
-        : "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-      document.getElementById("tabAdminBtn").className = !isChat
-        ? "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition"
-        : "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-      if (!isChat) loadAdminData();
-    }
+  <!-- Clean Counseling Modal -->
+  <div id="counselingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="elevated-card rounded-2xl max-w-md w-full p-6 animate-rise">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-display font-bold text-slate-900 text-lg">Book Career Counseling</h3>
+        <button onclick="closeCounselingModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Schedule a call with an iTPRENEUR placement advisor in Pune.</p>
+      <form onsubmit="handleLeadSubmit(event, 'modal')" class="space-y-3">
+        <input id="modalName" type="text" required placeholder="Full Name *"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none" />
+        <input id="modalPhone" type="text" required placeholder="Phone Number (+91) *"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none" />
+        <input id="modalEmail" type="email" placeholder="Email Address (optional)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none" />
+        <select id="modalTrack"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:border-emerald-500 focus:outline-none">
+          <option>Python Developer (AI/ML)</option>
+          <option>Python Full-Stack</option>
+          <option>Java Full-Stack</option>
+          <option>Data Science &amp; Analytics</option>
+        </select>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm">
+          Confirm Request
+        </button>
+      </form>
+    </div>
+  </div>
 
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function appendMessage(role, text, sources = []) {
-      const container = document.getElementById("chatMessages");
-      const isUser = role === "user";
-      const wrapper = document.createElement("div");
-      wrapper.className = `flex items-start gap-3 ${isUser ? "justify-end" : ""}`;
-
-      const badge = isUser
-        ? `<div class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">You</div>`
-        : `<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">AI</div>`;
-
-      const sourcesHtml = !isUser && sources.length
-        ? `<div class="mt-2 flex flex-wrap gap-1">${sources.map(s => `<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Source: ${escapeHtml(s)}</span>`).join("")}</div>`
-        : "";
-
-      const bubble = `
-        <div class="${isUser ? "bg-emerald-600 text-white rounded-tr-none" : "bg-slate-100 text-slate-800 rounded-tl-none"} rounded-2xl px-4 py-3 text-sm max-w-[85%] whitespace-pre-wrap">
-          ${escapeHtml(text)}
-          ${sourcesHtml}
-        </div>
-      `;
-
-      wrapper.innerHTML = isUser ? bubble + badge : badge + bubble;
-      container.appendChild(wrapper);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    async function loadChatHistory() {
-      const res = await fetch(`/api/chats/${SESSION_ID}`);
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (rows.length > 0) {
-        document.getElementById("chatMessages").innerHTML = "";
-        rows.forEach(r => {
-          const srcs = r.sources_used ? r.sources_used.split(",").map(s => s.trim()).filter(Boolean) : [];
-          appendMessage(r.role, r.message, srcs);
-        });
-      }
-    }
-
-    function sendQuick(text) {
-      document.getElementById("chatInput").value = text;
-      handleChatSubmit(new Event("submit"));
-    }
-
-    async function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const btn = document.getElementById("sendBtn");
-      const msg = input.value.trim();
-      if (!msg) return;
-
-      appendMessage("user", msg);
-      input.value = "";
-      btn.disabled = true;
-      btn.textContent = "...";
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: SESSION_ID, message: msg })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          appendMessage("assistant", data.reply, data.sources || []);
-        } else {
-          appendMessage("assistant", "Error: " + (data.detail || "Unable to respond."));
-        }
-      } catch (err) {
-        appendMessage("assistant", "Network error reaching backend.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send";
-      }
-    }
-
-    async function clearChat() {
-      await fetch(`/api/chats/${SESSION_ID}`, { method: "DELETE" });
-      document.getElementById("chatMessages").innerHTML = "";
-      appendMessage("assistant", "Chat cleared! How can I help you with iTPRENEUR today?");
-    }
-
-    async function handleLeadSubmit(e) {
-      e.preventDefault();
-      const payload = {
-        name: document.getElementById("leadName").value,
-        phone: document.getElementById("leadPhone").value,
-        email: document.getElementById("leadEmail").value,
-        interested_track: document.getElementById("leadTrack").value,
-      };
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const fb = document.getElementById("leadFeedback");
-      fb.classList.remove("hidden");
-      if (res.ok) {
-        fb.textContent = "Saved! An iTPRENEUR counselor will contact you soon.";
-        e.target.reset();
-      } else {
-        fb.textContent = "Failed to save lead. Please check your inputs.";
-      }
-    }
-
-    async function loadAdminData() {
-      const [statsRes, docsRes, leadsRes, chatsRes] = await Promise.all([
-        fetch("/api/admin/stats"),
-        fetch("/api/admin/knowledge"),
-        fetch("/api/leads"),
-        fetch("/api/admin/chats")
-      ]);
-
-      const stats = await statsRes.json();
-      document.getElementById("statDocs").textContent = stats.total_documents;
-      document.getElementById("statChunks").textContent = stats.total_chunks;
-      document.getElementById("statLeads").textContent = stats.total_leads;
-      document.getElementById("statMessages").textContent = stats.total_messages;
-
-      const docs = await docsRes.json();
-      document.getElementById("docsTableBody").innerHTML = docs.map(d => `
-        <tr>
-          <td class="px-3 py-2.5 font-medium text-slate-900">${escapeHtml(d.filename)}</td>
-          <td class="px-3 py-2.5 uppercase text-xs text-slate-500">${escapeHtml(d.file_type)}</td>
-          <td class="px-3 py-2.5">${d.chunk_count}</td>
-          <td class="px-3 py-2.5 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(d.content_preview)}</td>
-          <td class="px-3 py-2.5">
-            <button onclick="deleteDoc(${d.id})" class="text-xs text-red-600 hover:underline font-medium">Delete</button>
-          </td>
-        </tr>
-      `).join("");
-
-      const leads = await leadsRes.json();
-      document.getElementById("leadsTableBody").innerHTML = leads.length ? leads.map(l => `
-        <tr>
-          <td class="px-3 py-2.5 font-medium text-slate-900">${escapeHtml(l.name)}</td>
-          <td class="px-3 py-2.5">${escapeHtml(l.phone)}</td>
-          <td class="px-3 py-2.5 text-xs">${escapeHtml(l.interested_track)}</td>
-          <td class="px-3 py-2.5">
-            <select onchange="updateLeadStatus(${l.id}, this.value)" class="text-xs border border-slate-300 rounded px-2 py-1 bg-white">
-              ${["New", "Contacted", "Shortlisted", "Enrolled"].map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
-            </select>
-          </td>
-          <td class="px-3 py-2.5">
-            <button onclick="deleteLead(${l.id})" class="text-xs text-red-600 hover:underline font-medium">Delete</button>
-          </td>
-        </tr>
-      `).join("") : `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400 text-xs">No leads captured yet.</td></tr>`;
-
-      const chats = await chatsRes.json();
-      document.getElementById("adminChatsList").innerHTML = chats.length ? chats.map(c => `
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-          <span class="font-bold uppercase ${c.role === "user" ? "text-slate-700" : "text-emerald-700"}">${escapeHtml(c.role)}</span>
-          <span class="text-slate-400 ml-2">[${escapeHtml(c.session_id)}]</span>
-          <p class="text-slate-700 mt-1">${escapeHtml(c.message)}</p>
-        </div>
-      `).join("") : `<p class="text-slate-400">No chat logs yet.</p>`;
-    }
-
-    async function handleFileUpload(e) {
-      e.preventDefault();
-      const fileInput = document.getElementById("ragFileInput");
-      const fb = document.getElementById("uploadFeedback");
-      const formData = new FormData();
-      formData.append("file", fileInput.files[0]);
-
-      const res = await fetch("/api/admin/knowledge/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      fb.classList.remove("hidden");
-      if (res.ok) {
-        fb.className = "text-xs font-medium text-emerald-700";
-        fb.textContent = `Trained on "${data.filename}" (${data.chunk_count} chunks indexed)!`;
-        fileInput.value = "";
-        loadAdminData();
-      } else {
-        fb.className = "text-xs font-medium text-red-600";
-        fb.textContent = data.detail || "Upload failed.";
-      }
-    }
-
-    async function handleTextTrain(e) {
-      e.preventDefault();
-      const fb = document.getElementById("textFeedback");
-      const res = await fetch("/api/admin/knowledge/text", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: document.getElementById("manualTitle").value,
-          content: document.getElementById("manualContent").value
-        })
-      });
-      const data = await res.json();
-      fb.classList.remove("hidden");
-      if (res.ok) {
-        fb.className = "text-xs font-medium text-emerald-700";
-        fb.textContent = `Saved "${data.filename}" (${data.chunk_count} chunks)!`;
-        e.target.reset();
-        loadAdminData();
-      } else {
-        fb.className = "text-xs font-medium text-red-600";
-        fb.textContent = data.detail || "Failed to save.";
-      }
-    }
-
-    async function deleteDoc(id) {
-      await fetch(`/api/admin/knowledge/${id}`, { method: "DELETE" });
-      loadAdminData();
-    }
-
-    async function updateLeadStatus(id, status) {
-      await fetch(`/api/leads/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status })
-      });
-    }
-
-    async function deleteLead(id) {
-      await fetch(`/api/leads/${id}`, { method: "DELETE" });
-      loadAdminData();
-    }
-
-    loadChatHistory();
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

@@ -8,10 +8,18 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=2000)
 
 
+class MatchedChunkOut(BaseModel):
+    source: str
+    preview: str
+
+
 class ChatResponse(BaseModel):
     session_id: str
     reply: str
     sources: List[str] = []
+    matched_chunks: List[MatchedChunkOut] = []
+    latency_ms: int = 0
+    detected_intent: str = "general"
 
 
 class ChatMessageOut(BaseModel):
@@ -65,3 +73,14 @@ class KnowledgeDocOut(BaseModel):
     chunk_count: int
     content_preview: str
     created_at: datetime
+
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(..., min_length=1)
+    password: str = Field(..., min_length=1)
+
+
+class AdminLoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    username: str
