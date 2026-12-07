@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iTPRENEUR AI Career &amp; Placement Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">
+          iT
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-lg leading-tight">iTPRENEUR AI Assistant</h1>
+          <p class="text-xs text-slate-500">RAG Chatbot • FastAPI • SQL CRUD • Admin Trainer</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="tabChatBtn" onclick="switchTab('chat')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition">
+          AI Chatbot
+        </button>
+        <button id="tabAdminBtn" onclick="switchTab('admin')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Admin &amp; RAG Panel
+        </button>
+        <a href="/docs" target="_blank"
+          class="px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 text-slate-600 hover:bg-slate-50 transition">
+          API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB 1: CHATBOT VIEW -->
+  <main id="chatView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Chat Window (2 cols) -->
+    <section class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[78vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="font-semibold text-sm text-slate-800">Career &amp; Placement Support</span>
+        </div>
+        <button onclick="clearChat()" class="text-xs text-slate-500 hover:text-red-600 font-medium">
+          Clear Chat
+        </button>
+      </div>
+
+      <!-- Messages -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 chat-scroll">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="bg-slate-100 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-800 max-w-[85%]">
+            Hi! Welcome to <strong>iTPRENEUR</strong>. Ask me anything about our Python AI/ML &amp; Full-Stack courses, Pune placement drives, stipends, or interview prep!
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-5 py-2 border-t border-slate-100 flex flex-wrap gap-2 bg-slate-50/70">
+        <button onclick="sendQuick('What courses does iTPRENEUR offer?')"
+          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
+          Courses offered?
+        </button>
+        <button onclick="sendQuick('Tell me about Python Developer AI/ML stipend and CTC')"
+          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
+          Python AI/ML CTC &amp; Stipend?
+        </button>
+        <button onclick="sendQuick('What is the selection process for placement drives?')"
+          class="text-xs bg-white border border-slate-200 hover:border-emerald-400 px-3 py-1.5 rounded-full text-slate-700 transition">
+          Selection process?
+        </button>
+      </div>
+
+      <!-- Input Box -->
+      <form onsubmit="handleChatSubmit(event)" class="p-4 border-t border-slate-200 flex gap-2">
+        <input id="chatInput" type="text" required placeholder="Ask about courses, placements, skills..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+        <button id="sendBtn" type="submit"
+          class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition disabled:opacity-50">
+          Send
+        </button>
+      </form>
+    </section>
+
+    <!-- Lead Capture Card (1 col) -->
+    <aside class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+      <h2 class="font-bold text-slate-900 text-base mb-1">Book Free Career Counseling</h2>
+      <p class="text-xs text-slate-500 mb-4">Submit your details to save a lead directly to the SQL database.</p>
+
+      <form onsubmit="handleLeadSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
+          <input id="leadName" type="text" required placeholder="e.g. Sanket Shermale"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Phone Number *</label>
+          <input id="leadPhone" type="text" required placeholder="+91 98765 43210"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Email</label>
+          <input id="leadEmail" type="email" placeholder="you@example.com"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Interested Track</label>
+          <select id="leadTrack"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option>Python Developer (AI/ML)</option>
+            <option>Python Full-Stack</option>
+            <option>Java Full-Stack</option>
+            <option>Data Science &amp; Analytics</option>
+          </select>
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
+          Request Callback
+        </button>
+        <p id="leadFeedback" class="text-xs text-emerald-700 font-medium hidden"></p>
+      </form>
+    </aside>
+  </main>
+
+  <!-- TAB 2: ADMIN & RAG PANEL -->
+  <main id="adminView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6 hidden">
+
+    <!-- Stats Row -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Knowledge Docs</p>
+        <p id="statDocs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">RAG Chunks Indexed</p>
+        <p id="statChunks" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Captured Leads</p>
+        <p id="statLeads" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Chat Messages</p>
+        <p id="statMessages" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Train Chatbot (File Upload + Text) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Upload File -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 text-base mb-1">Upload Company File (Train RAG)</h3>
+        <p class="text-xs text-slate-500 mb-4">Supports <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code>, and <code>.pdf</code> files.</p>
+        <form onsubmit="handleFileUpload(event)" class="space-y-3">
+          <input id="ragFileInput" type="file" accept=".txt,.md,.json,.csv,.pdf" required
+            class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          <button type="submit"
+            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition">
+            Upload &amp; Train Bot
+          </button>
+          <p id="uploadFeedback" class="text-xs font-medium hidden"></p>
+        </form>
+      </div>
+
+      <!-- Add Manual Text -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 text-base mb-1">Add Service / FAQ Text Directly</h3>
+        <p class="text-xs text-slate-500 mb-3">Quickly add new company policies, batch dates, or FAQs without creating a file.</p>
+        <form onsubmit="handleTextTrain(event)" class="space-y-2.5">
+          <input id="manualTitle" type="text" required placeholder="Document Title (e.g. December Batch Fees)"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          <textarea id="manualContent" rows="3" required placeholder="Paste company service details here..."
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          <button type="submit"
+            class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg transition">
+            Save to Knowledge Base
+          </button>
+          <p id="textFeedback" class="text-xs font-medium hidden"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Knowledge Base Dataset Table -->
+    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="font-bold text-slate-900 text-base mb-3">Knowledge Base Documents (RAG Dataset)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-3 py-2">File / Title</th>
+              <th class="px-3 py-2">Type</th>
+              <th class="px-3 py-2">Chunks</th>
+              <th class="px-3 py-2">Preview</th>
+              <th class="px-3 py-2">Action</th>
+            </tr>
+          </thead>
+          <tbody id="docsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Leads Dataset Table (SQL CRUD) -->
+    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="font-bold text-slate-900 text-base mb-3">Captured Leads (SQL CRUD)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="px-3 py-2">Name</th>
+              <th class="px-3 py-2">Phone</th>
+              <th class="px-3 py-2">Track</th>
+              <th class="px-3 py-2">Status</th>
+              <th class="px-3 py-2">Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Recent Chat Logs -->
+    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="font-bold text-slate-900 text-base mb-3">Recent Chat Logs</h3>
+      <div id="adminChatsList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const SESSION_ID = localStorage.getItem("itp_session_id") || ("sess_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("itp_session_id", SESSION_ID);
+
+    function switchTab(tab) {
+      const isChat = tab === "chat";
+      document.getElementById("chatView").classList.toggle("hidden", !isChat);
+      document.getElementById("adminView").classList.toggle("hidden", isChat);
+      document.getElementById("tabChatBtn").className = isChat
+        ? "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition"
+        : "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      document.getElementById("tabAdminBtn").className = !isChat
+        ? "px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-sm transition"
+        : "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      if (!isChat) loadAdminData();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function appendMessage(role, text, sources = []) {
+      const container = document.getElementById("chatMessages");
+      const isUser = role === "user";
+      const wrapper = document.createElement("div");
+      wrapper.className = `flex items-start gap-3 ${isUser ? "justify-end" : ""}`;
+
+      const badge = isUser
+        ? `<div class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">You</div>`
+        : `<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">AI</div>`;
+
+      const sourcesHtml = !isUser && sources.length
+        ? `<div class="mt-2 flex flex-wrap gap-1">${sources.map(s => `<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Source: ${escapeHtml(s)}</span>`).join("")}</div>`
+        : "";
+
+      const bubble = `
+        <div class="${isUser ? "bg-emerald-600 text-white rounded-tr-none" : "bg-slate-100 text-slate-800 rounded-tl-none"} rounded-2xl px-4 py-3 text-sm max-w-[85%] whitespace-pre-wrap">
+          ${escapeHtml(text)}
+          ${sourcesHtml}
+        </div>
+      `;
+
+      wrapper.innerHTML = isUser ? bubble + badge : badge + bubble;
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function loadChatHistory() {
+      const res = await fetch(`/api/chats/${SESSION_ID}`);
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (rows.length > 0) {
+        document.getElementById("chatMessages").innerHTML = "";
+        rows.forEach(r => {
+          const srcs = r.sources_used ? r.sources_used.split(",").map(s => s.trim()).filter(Boolean) : [];
+          appendMessage(r.role, r.message, srcs);
+        });
+      }
+    }
+
+    function sendQuick(text) {
+      document.getElementById("chatInput").value = text;
+      handleChatSubmit(new Event("submit"));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const btn = document.getElementById("sendBtn");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      appendMessage("user", msg);
+      input.value = "";
+      btn.disabled = true;
+      btn.textContent = "...";
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: SESSION_ID, message: msg })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          appendMessage("assistant", data.reply, data.sources || []);
+        } else {
+          appendMessage("assistant", "Error: " + (data.detail || "Unable to respond."));
+        }
+      } catch (err) {
+        appendMessage("assistant", "Network error reaching backend.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send";
+      }
+    }
+
+    async function clearChat() {
+      await fetch(`/api/chats/${SESSION_ID}`, { method: "DELETE" });
+      document.getElementById("chatMessages").innerHTML = "";
+      appendMessage("assistant", "Chat cleared! How can I help you with iTPRENEUR today?");
+    }
+
+    async function handleLeadSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById("leadName").value,
+        phone: document.getElementById("leadPhone").value,
+        email: document.getElementById("leadEmail").value,
+        interested_track: document.getElementById("leadTrack").value,
+      };
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const fb = document.getElementById("leadFeedback");
+      fb.classList.remove("hidden");
+      if (res.ok) {
+        fb.textContent = "Saved! An iTPRENEUR counselor will contact you soon.";
+        e.target.reset();
+      } else {
+        fb.textContent = "Failed to save lead. Please check your inputs.";
+      }
+    }
+
+    async function loadAdminData() {
+      const [statsRes, docsRes, leadsRes, chatsRes] = await Promise.all([
+        fetch("/api/admin/stats"),
+        fetch("/api/admin/knowledge"),
+        fetch("/api/leads"),
+        fetch("/api/admin/chats")
+      ]);
+
+      const stats = await statsRes.json();
+      document.getElementById("statDocs").textContent = stats.total_documents;
+      document.getElementById("statChunks").textContent = stats.total_chunks;
+      document.getElementById("statLeads").textContent = stats.total_leads;
+      document.getElementById("statMessages").textContent = stats.total_messages;
+
+      const docs = await docsRes.json();
+      document.getElementById("docsTableBody").innerHTML = docs.map(d => `
+        <tr>
+          <td class="px-3 py-2.5 font-medium text-slate-900">${escapeHtml(d.filename)}</td>
+          <td class="px-3 py-2.5 uppercase text-xs text-slate-500">${escapeHtml(d.file_type)}</td>
+          <td class="px-3 py-2.5">${d.chunk_count}</td>
+          <td class="px-3 py-2.5 text-xs text-slate-500 max-w-xs truncate">${escapeHtml(d.content_preview)}</td>
+          <td class="px-3 py-2.5">
+            <button onclick="deleteDoc(${d.id})" class="text-xs text-red-600 hover:underline font-medium">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const leads = await leadsRes.json();
+      document.getElementById("leadsTableBody").innerHTML = leads.length ? leads.map(l => `
+        <tr>
+          <td class="px-3 py-2.5 font-medium text-slate-900">${escapeHtml(l.name)}</td>
+          <td class="px-3 py-2.5">${escapeHtml(l.phone)}</td>
+          <td class="px-3 py-2.5 text-xs">${escapeHtml(l.interested_track)}</td>
+          <td class="px-3 py-2.5">
+            <select onchange="updateLeadStatus(${l.id}, this.value)" class="text-xs border border-slate-300 rounded px-2 py-1 bg-white">
+              ${["New", "Contacted", "Shortlisted", "Enrolled"].map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </td>
+          <td class="px-3 py-2.5">
+            <button onclick="deleteLead(${l.id})" class="text-xs text-red-600 hover:underline font-medium">Delete</button>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400 text-xs">No leads captured yet.</td></tr>`;
+
+      const chats = await chatsRes.json();
+      document.getElementById("adminChatsList").innerHTML = chats.length ? chats.map(c => `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+          <span class="font-bold uppercase ${c.role === "user" ? "text-slate-700" : "text-emerald-700"}">${escapeHtml(c.role)}</span>
+          <span class="text-slate-400 ml-2">[${escapeHtml(c.session_id)}]</span>
+          <p class="text-slate-700 mt-1">${escapeHtml(c.message)}</p>
+        </div>
+      `).join("") : `<p class="text-slate-400">No chat logs yet.</p>`;
+    }
+
+    async function handleFileUpload(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById("ragFileInput");
+      const fb = document.getElementById("uploadFeedback");
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      const res = await fetch("/api/admin/knowledge/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      fb.classList.remove("hidden");
+      if (res.ok) {
+        fb.className = "text-xs font-medium text-emerald-700";
+        fb.textContent = `Trained on "${data.filename}" (${data.chunk_count} chunks indexed)!`;
+        fileInput.value = "";
+        loadAdminData();
+      } else {
+        fb.className = "text-xs font-medium text-red-600";
+        fb.textContent = data.detail || "Upload failed.";
+      }
+    }
+
+    async function handleTextTrain(e) {
+      e.preventDefault();
+      const fb = document.getElementById("textFeedback");
+      const res = await fetch("/api/admin/knowledge/text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: document.getElementById("manualTitle").value,
+          content: document.getElementById("manualContent").value
+        })
+      });
+      const data = await res.json();
+      fb.classList.remove("hidden");
+      if (res.ok) {
+        fb.className = "text-xs font-medium text-emerald-700";
+        fb.textContent = `Saved "${data.filename}" (${data.chunk_count} chunks)!`;
+        e.target.reset();
+        loadAdminData();
+      } else {
+        fb.className = "text-xs font-medium text-red-600";
+        fb.textContent = data.detail || "Failed to save.";
+      }
+    }
+
+    async function deleteDoc(id) {
+      await fetch(`/api/admin/knowledge/${id}`, { method: "DELETE" });
+      loadAdminData();
+    }
+
+    async function updateLeadStatus(id, status) {
+      await fetch(`/api/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+    }
+
+    async function deleteLead(id) {
+      await fetch(`/api/leads/${id}`, { method: "DELETE" });
+      loadAdminData();
+    }
+
+    loadChatHistory();
+  </script>
+</body>
+</html>

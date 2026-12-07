@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: itpreneur-ai-chatbot
+    runtime: docker
+    plan: free
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_NAME
+        value: iTPRENEUR AI Assistant
